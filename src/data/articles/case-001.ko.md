@@ -1,7 +1,7 @@
 ---
 id: case-001
 type: 표준 문서
-title: 제 이름은 ... 입니다
+title: 제 이름은 Mikhail Fur입니다
 date: 2026-08-08
 excerpt: 제가 누구인지와 이 일기에 대한 짧은 이야기
 redacted: Mikhail Fur|대한민국|인하대학교|평행 세계에서 온|여우
