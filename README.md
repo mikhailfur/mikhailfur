@@ -20,11 +20,6 @@
     </a>
   </p>
 
-  <!-- Сайт -->
-  <a href="https://mikhailfur.ru">
-    <img src="public/og.png" alt="Портфолио mikhailfur.ru" width="100%" />
-  </a>
-
 </div>
 
 ---
