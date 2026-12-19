@@ -22,12 +22,6 @@ const nextConfig: NextConfig = {
       {
         // Asset filenames are stable rather than content-hashed, so cache for a day
         // and let CDN/browser revalidate after that instead of locking them in for a year.
-        source: "/audio/:path*",
-        headers: [
-          { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
-        ],
-      },
-      {
         source: "/images/:path*",
         headers: [
           { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },

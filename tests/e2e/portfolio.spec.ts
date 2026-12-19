@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { mockYouTubePlayer, readYouTubeMock } from "./youtube-mock";
 
 const REQUIRED_TECH = [
   "Next.js",
@@ -128,6 +129,7 @@ async function jumpTo(page: Page, selector: string, offset = 0) {
 
 test.beforeEach(async ({ page }) => {
   trackErrors(page);
+  await mockYouTubePlayer(page);
 });
 
 test.afterEach(async ({ page }) => {
@@ -164,100 +166,127 @@ test.describe("entry and soundtrack", () => {
     await expect(site).toBeFocused();
 
     await expect
-      .poll(() => page.getByTestId("site-audio").evaluate((audio: HTMLAudioElement) => audio.paused))
-      .toBe(false);
+      .poll(async () => (await readYouTubeMock(page)).players[0]?.state)
+      .toBe(1);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/Mikhail/i);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/Fur/i);
   });
 
-  test("the soundtrack starts on entry and the player can pause, resume, seek and change volume", async ({
+  test("the Lofi Girl live stream starts on entry and the player can pause, resume, mute and change volume", async ({
     page,
   }) => {
     await enterSite(page);
 
     const player = page.getByTestId("music-player");
-    const audio = page.getByTestId("site-audio");
-    await expect(player).toContainText("2 Phut Hon (Funk)");
-    await expect(player).toContainText("/ 2:41");
-    await expect(audio).toHaveAttribute("src", "/audio/2-phut-hon-funk.mp3");
+    await expect(player).toContainText("Lofi Girl (Live)");
+    await expect(player).toContainText(/Live 24\/7/i);
+    await expect(player).toHaveAttribute("data-status", "ready");
+    await expect(page.getByTestId("music-seek")).toHaveCount(0);
+    await expect(page.locator("audio")).toHaveCount(0);
+
+    const liveLink = page.getByTestId("music-youtube-link");
+    await expect(liveLink).toHaveAttribute("href", "https://www.youtube.com/watch?v=4xDzrJKXOOY");
+    await expect(liveLink).toHaveAttribute("target", "_blank");
+    const rel = (await liveLink.getAttribute("rel")) ?? "";
+    expect(rel).toContain("noopener");
+    expect(rel).toContain("noreferrer");
+    await expect(liveLink).toHaveAccessibleName(/Lofi Girl \(Live\) on YouTube/i);
+
+    // The previous local MP3 is no longer shipped.
+    const removedAudio = await page.request.get("/audio/2-phut-hon-funk.mp3");
+    expect(removedAudio.status()).toBe(404);
+
+    const host = page.getByTestId("youtube-player-host");
+    await expect(host).toHaveAttribute("aria-hidden", "true");
+    await expect(host.locator("iframe")).toHaveCount(1);
+    await expect(host.locator("iframe")).toHaveAttribute(
+      "src",
+      /^https:\/\/www\.youtube\.com\/embed\/4xDzrJKXOOY\?/,
+    );
 
     await expect
-      .poll(() => audio.evaluate((element: HTMLAudioElement) => element.paused))
-      .toBe(false);
-    await expect
-      .poll(() => audio.evaluate((element: HTMLAudioElement) => element.currentTime))
-      .toBeGreaterThan(0.2);
+      .poll(async () => (await readYouTubeMock(page)).players[0]?.state)
+      .toBe(1);
+    const initial = await readYouTubeMock(page);
+    expect(initial.players).toHaveLength(1);
+    expect(initial.players[0]).toMatchObject({
+      videoId: "4xDzrJKXOOY",
+      volume: 80,
+      muted: false,
+      state: 1,
+      destroyed: false,
+    });
+    expect(initial.players[0].playerVars).toMatchObject({
+      autoplay: 0,
+      controls: 0,
+      playsinline: 1,
+    });
+    expect(
+      initial.calls.some((call) => call.type === "create" && call.videoId === "4xDzrJKXOOY"),
+    ).toBe(true);
+    await expect(page.getByRole("button", { name: "Pause music" })).toBeVisible();
 
     await page.getByRole("button", { name: "Pause music" }).click();
     await expect
-      .poll(() => audio.evaluate((element: HTMLAudioElement) => element.paused))
-      .toBe(true);
+      .poll(async () => (await readYouTubeMock(page)).players[0]?.state)
+      .toBe(2);
     await expect(page.getByRole("button", { name: "Play music" })).toBeVisible();
+    expect((await readYouTubeMock(page)).calls.at(-1)).toMatchObject({ type: "pause", index: 0 });
 
     await page.getByRole("button", { name: "Play music" }).click();
     await expect
-      .poll(() => audio.evaluate((element: HTMLAudioElement) => element.paused))
-      .toBe(false);
+      .poll(async () => (await readYouTubeMock(page)).players[0]?.state)
+      .toBe(1);
+    await expect(page.getByRole("button", { name: "Pause music" })).toBeVisible();
 
     const volume = page.getByTestId("music-volume");
     const mute = page.getByTestId("music-mute");
     await expect(volume).toHaveValue("80");
-    await expect
-      .poll(() => audio.evaluate((element: HTMLAudioElement) => element.volume))
-      .toBeCloseTo(0.8, 2);
-
-    await volume.fill("35");
-    await expect
-      .poll(() => audio.evaluate((element: HTMLAudioElement) => element.volume))
-      .toBeCloseTo(0.35, 2);
-    await expect(volume).toHaveAttribute("aria-valuetext", "35%");
+    await expect(volume).toHaveAttribute("aria-valuetext", "80%");
     await expect(mute).toHaveAttribute("aria-label", "Mute music");
     await expect(mute).toHaveAttribute("data-muted", "false");
 
+    await volume.fill("35");
+    await expect
+      .poll(async () => (await readYouTubeMock(page)).players[0]?.volume)
+      .toBe(35);
+    await expect(volume).toHaveAttribute("aria-valuetext", "35%");
+    await expect(mute).toHaveAttribute("aria-label", "Mute music");
+
     await mute.click();
     await expect
-      .poll(() => audio.evaluate((element: HTMLAudioElement) => element.muted))
+      .poll(async () => (await readYouTubeMock(page)).players[0]?.muted)
       .toBe(true);
     await expect(mute).toHaveAttribute("aria-label", "Unmute music");
     await expect(mute).toHaveAttribute("data-muted", "true");
     await expect(volume).toHaveAttribute("aria-valuetext", "35%, muted");
 
-    // Dragging to zero unmutes the element, then the speaker button restores the last audible level.
+    // Dragging to zero unmutes the player, then the speaker button restores the last audible level.
     await volume.fill("0");
     await expect
-      .poll(() =>
-        audio.evaluate((element: HTMLAudioElement) => ({
-          volume: element.volume,
-          muted: element.muted,
-        })),
-      )
+      .poll(async () => {
+        const current = (await readYouTubeMock(page)).players[0];
+        return current ? { volume: current.volume, muted: current.muted } : null;
+      })
       .toEqual({ volume: 0, muted: false });
     await expect(mute).toHaveAttribute("aria-label", "Unmute music");
     await expect(volume).toHaveAttribute("aria-valuetext", "0%, muted");
+    await expect(volume).toHaveValue("0");
 
     await mute.click();
     await expect
-      .poll(() =>
-        audio.evaluate((element: HTMLAudioElement) => ({
-          volume: element.volume,
-          muted: element.muted,
-        })),
-      )
-      .toEqual({ volume: 0.35, muted: false });
+      .poll(async () => {
+        const current = (await readYouTubeMock(page)).players[0];
+        return current ? { volume: current.volume, muted: current.muted } : null;
+      })
+      .toEqual({ volume: 35, muted: false });
     await expect(mute).toHaveAttribute("aria-label", "Mute music");
 
     await volume.fill("65");
     await expect
-      .poll(() => audio.evaluate((element: HTMLAudioElement) => element.volume))
-      .toBeCloseTo(0.65, 2);
+      .poll(async () => (await readYouTubeMock(page)).players[0]?.volume)
+      .toBe(65);
     await expect(volume).toHaveValue("65");
-
-    const seek = page.getByTestId("music-seek");
-    await seek.fill("80");
-    await expect
-      .poll(() => audio.evaluate((element: HTMLAudioElement) => element.currentTime))
-      .toBeGreaterThan(79.5);
-    await expect(seek).toHaveAttribute("aria-valuetext", /1:2\d of 2:41/);
   });
 });
 
@@ -670,6 +699,7 @@ test.describe("responsive coverage", () => {
       });
       const page = await context.newPage();
       const errors = trackErrors(page);
+      await mockYouTubePlayer(page);
 
       await page.goto("/");
       await expect(page.getByTestId("entry-gate")).toBeVisible();
@@ -827,8 +857,8 @@ test.describe("reduced motion", () => {
     await expect(page.locator("#site")).not.toHaveAttribute("inert", /.*/);
 
     await expect
-      .poll(() => page.getByTestId("site-audio").evaluate((audio: HTMLAudioElement) => audio.paused))
-      .toBe(false);
+      .poll(async () => (await readYouTubeMock(page)).players[0]?.state)
+      .toBe(1);
 
     await jumpTo(page, "#core", 72);
     const canvasHost = page.getByTestId("core-canvas");

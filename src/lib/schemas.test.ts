@@ -40,9 +40,9 @@ describe("site data", () => {
     expect(profile.location.city).toBe("Incheon");
     expect(profile.location.country).toBe("South Korea");
     expect(profile.location.timeZone).toBe("Asia/Seoul");
-    expect(soundtrack.title).toBe("2 Phut Hon (Funk)");
-    expect(soundtrack.file).toBe("/audio/2-phut-hon-funk.mp3");
-    expect(soundtrack.durationSeconds).toBeCloseTo(161.47, 2);
+    expect(soundtrack.title).toBe("Lofi Girl (Live)");
+    expect(soundtrack.youtubeId).toBe("4xDzrJKXOOY");
+    expect(soundtrack.url).toBe("https://www.youtube.com/watch?v=4xDzrJKXOOY");
   });
 
   it("has exactly the four requested social links over HTTPS", () => {
@@ -128,10 +128,18 @@ describe("site schema guardrails", () => {
     expect(siteDataSchema.safeParse(brokenRow).success).toBe(false);
   });
 
-  it("rejects non-positive soundtrack durations and bad birth dates", () => {
-    const silent = structuredClone(siteData);
-    silent.profile.soundtrack.durationSeconds = 0;
-    expect(siteDataSchema.safeParse(silent).success).toBe(false);
+  it("rejects malformed soundtrack metadata and bad birth dates", () => {
+    const badId = structuredClone(siteData);
+    badId.profile.soundtrack.youtubeId = "not-a-video";
+    expect(siteDataSchema.safeParse(badId).success).toBe(false);
+
+    const mismatchedUrl = structuredClone(siteData);
+    mismatchedUrl.profile.soundtrack.url = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+    expect(siteDataSchema.safeParse(mismatchedUrl).success).toBe(false);
+
+    const insecureUrl = structuredClone(siteData);
+    insecureUrl.profile.soundtrack.url = "http://www.youtube.com/watch?v=4xDzrJKXOOY";
+    expect(siteDataSchema.safeParse(insecureUrl).success).toBe(false);
 
     const badBirthDate = structuredClone(siteData);
     badBirthDate.profile.birthDate = "02/01/2007";

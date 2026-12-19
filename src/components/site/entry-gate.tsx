@@ -18,7 +18,7 @@ type EntryGateProps = {
 
 /**
  * Full-screen "click to enter" cover. The click is the only thing that starts
- * the soundtrack, which keeps browsers' autoplay rules happy.
+ * the live stream, which keeps browsers' autoplay rules happy.
  */
 export function EntryGate({ onFinished }: EntryGateProps) {
   const { play } = useMusic();
@@ -38,7 +38,7 @@ export function EntryGate({ onFinished }: EntryGateProps) {
     }
 
     setLeaving(true);
-    void play();
+    play();
 
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReducedMotion) {

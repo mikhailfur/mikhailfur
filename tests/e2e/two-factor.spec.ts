@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { mockYouTubePlayer, readYouTubeMock } from "./youtube-mock";
 
 const VAULT_KEY = "mikhail_fur.2fa.vault.v1";
 const SHA1_SECRET = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
@@ -50,6 +51,7 @@ async function readStoredVault(page: Page): Promise<StoredVault | null> {
 
 test.beforeEach(async ({ page }) => {
   trackErrors(page);
+  await mockYouTubePlayer(page);
 });
 
 test.afterEach(async ({ page }) => {
@@ -335,9 +337,15 @@ test.describe("2FA discovery and mobile layout", () => {
 
     await page.locator("header").getByRole("link", { name: "Back to portfolio", exact: true }).click();
     await expect(page).toHaveURL(/\/$/);
-    // Client-side navigation restores the already-entered portfolio with its music state intact.
+    // Client-side navigation restores the already-entered portfolio with the live stream playing.
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/Mikhail/i);
-    await expect(page.getByTestId("music-player")).toBeVisible();
+    await expect(page.getByTestId("music-player")).toContainText("Lofi Girl (Live)");
+    await expect
+      .poll(async () => {
+        const current = (await readYouTubeMock(page)).players.at(-1);
+        return current ? { state: current.state, destroyed: current.destroyed } : null;
+      })
+      .toEqual({ state: 1, destroyed: false });
   });
 
   test.describe("phone viewport", () => {

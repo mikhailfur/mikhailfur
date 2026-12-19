@@ -13,9 +13,9 @@ const rawSiteData = {
       coordinates: "37.4563° N, 126.7052° E",
     },
     soundtrack: {
-      title: "2 Phut Hon (Funk)",
-      file: "/audio/2-phut-hon-funk.mp3",
-      durationSeconds: 161.47,
+      title: "Lofi Girl (Live)",
+      youtubeId: "4xDzrJKXOOY",
+      url: "https://www.youtube.com/watch?v=4xDzrJKXOOY",
     },
   },
   socials: [

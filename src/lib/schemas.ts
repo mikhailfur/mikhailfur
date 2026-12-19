@@ -74,12 +74,25 @@ export const profileSchema = z.object({
     utcOffset: z.string().min(1),
     coordinates: z.string().min(1),
   }),
-  soundtrack: z.object({
-    title: z.string().min(1),
-    file: z.string().startsWith("/audio/"),
-    /** Length in seconds; used until the browser reports its own metadata. */
-    durationSeconds: z.number().positive(),
-  }),
+  soundtrack: z
+    .object({
+      title: z.string().min(1),
+      youtubeId: z.string().regex(/^[A-Za-z0-9_-]{11}$/, "Expected an 11-character YouTube video id"),
+      url: z
+        .url()
+        .refine((value) => value.startsWith("https://www.youtube.com/watch?v="), {
+          message: "Soundtrack URL must be a YouTube watch URL over HTTPS",
+        }),
+    })
+    .superRefine((soundtrack, ctx) => {
+      if (soundtrack.url !== `https://www.youtube.com/watch?v=${soundtrack.youtubeId}`) {
+        ctx.addIssue({
+          code: "custom",
+          message: "Soundtrack URL must point to the configured YouTube video",
+          path: ["url"],
+        });
+      }
+    }),
 });
 
 export const siteDataSchema = z

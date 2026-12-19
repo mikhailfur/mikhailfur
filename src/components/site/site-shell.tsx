@@ -70,8 +70,8 @@ function Experience({ children }: { children: ReactNode }) {
 }
 
 /**
- * Client shell around the server-rendered page: owns the entry gate, global
- * music state, the persistent player, tooltips and toasts.
+ * Client shell around the server-rendered page: owns the entry gate, live
+ * stream state, the persistent player, tooltips and toasts.
  */
 export function SiteShell({ children }: { children: ReactNode }) {
   return (
