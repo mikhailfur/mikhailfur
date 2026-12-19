@@ -271,11 +271,18 @@
     animation: ink-blink 1.05s steps(2, start) infinite;
   }
 
+  /* The input is 20px tall for a comfortable touch target while the visible track stays 4px. */
   .music-range {
     -webkit-appearance: none;
     appearance: none;
-    height: 4px;
+    height: 20px;
     width: 100%;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .music-range::-webkit-slider-runnable-track {
+    height: 4px;
     border-radius: 999px;
     background: linear-gradient(
       to right,
@@ -284,7 +291,6 @@
       rgb(255 255 255 / 0.24) var(--progress, 0%),
       rgb(255 255 255 / 0.24) 100%
     );
-    cursor: pointer;
   }
 
   .music-range::-webkit-slider-thumb {
@@ -292,6 +298,7 @@
     appearance: none;
     width: 12px;
     height: 12px;
+    margin-top: -4px;
     border-radius: 999px;
     background: #ffffff;
     border: 2px solid #070707;

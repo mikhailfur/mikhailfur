@@ -170,7 +170,7 @@ test.describe("entry and soundtrack", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/Fur/i);
   });
 
-  test("the soundtrack starts on entry and the player can pause, resume and seek", async ({
+  test("the soundtrack starts on entry and the player can pause, resume, seek and change volume", async ({
     page,
   }) => {
     await enterSite(page);
@@ -198,6 +198,59 @@ test.describe("entry and soundtrack", () => {
     await expect
       .poll(() => audio.evaluate((element: HTMLAudioElement) => element.paused))
       .toBe(false);
+
+    const volume = page.getByTestId("music-volume");
+    const mute = page.getByTestId("music-mute");
+    await expect(volume).toHaveValue("80");
+    await expect
+      .poll(() => audio.evaluate((element: HTMLAudioElement) => element.volume))
+      .toBeCloseTo(0.8, 2);
+
+    await volume.fill("35");
+    await expect
+      .poll(() => audio.evaluate((element: HTMLAudioElement) => element.volume))
+      .toBeCloseTo(0.35, 2);
+    await expect(volume).toHaveAttribute("aria-valuetext", "35%");
+    await expect(mute).toHaveAttribute("aria-label", "Mute music");
+    await expect(mute).toHaveAttribute("data-muted", "false");
+
+    await mute.click();
+    await expect
+      .poll(() => audio.evaluate((element: HTMLAudioElement) => element.muted))
+      .toBe(true);
+    await expect(mute).toHaveAttribute("aria-label", "Unmute music");
+    await expect(mute).toHaveAttribute("data-muted", "true");
+    await expect(volume).toHaveAttribute("aria-valuetext", "35%, muted");
+
+    // Dragging to zero unmutes the element, then the speaker button restores the last audible level.
+    await volume.fill("0");
+    await expect
+      .poll(() =>
+        audio.evaluate((element: HTMLAudioElement) => ({
+          volume: element.volume,
+          muted: element.muted,
+        })),
+      )
+      .toEqual({ volume: 0, muted: false });
+    await expect(mute).toHaveAttribute("aria-label", "Unmute music");
+    await expect(volume).toHaveAttribute("aria-valuetext", "0%, muted");
+
+    await mute.click();
+    await expect
+      .poll(() =>
+        audio.evaluate((element: HTMLAudioElement) => ({
+          volume: element.volume,
+          muted: element.muted,
+        })),
+      )
+      .toEqual({ volume: 0.35, muted: false });
+    await expect(mute).toHaveAttribute("aria-label", "Mute music");
+
+    await volume.fill("65");
+    await expect
+      .poll(() => audio.evaluate((element: HTMLAudioElement) => element.volume))
+      .toBeCloseTo(0.65, 2);
+    await expect(volume).toHaveValue("65");
 
     const seek = page.getByTestId("music-seek");
     await seek.fill("80");

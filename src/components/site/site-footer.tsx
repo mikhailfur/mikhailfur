@@ -1,9 +1,10 @@
-import { ArrowUp } from "lucide-react";
+import Link from "next/link";
+import { ArrowUp, KeyRound } from "lucide-react";
 import { FoxMark } from "./fox-mark";
 
 export function SiteFooter() {
   return (
-    <footer className="section-dark relative overflow-hidden border-t border-white/10 bg-ink pb-24 text-paper">
+    <footer className="section-dark relative overflow-hidden border-t border-white/10 bg-ink pb-28 text-paper sm:pb-32">
       <div className="mx-auto w-full max-w-[1440px] px-4 pt-12 sm:px-6 sm:pt-16 lg:px-10">
         <div className="flex flex-col gap-8 border-b border-white/10 pb-10 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -24,6 +25,13 @@ export function SiteFooter() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/2fa"
+              className="inline-flex h-11 items-center gap-2 rounded-full border border-white/20 px-5 text-sm font-medium text-paper/80 transition-colors hover:border-paper hover:bg-paper hover:text-ink"
+            >
+              <KeyRound className="size-4" aria-hidden="true" />
+              2FA vault
+            </Link>
             <a
               href="#links"
               className="inline-flex h-11 items-center rounded-full border border-white/20 px-5 text-sm font-medium text-paper/80 transition-colors hover:border-paper hover:bg-paper hover:text-ink"
