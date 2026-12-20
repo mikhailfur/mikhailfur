@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { BIRTH_DATE_ISO } from "./age";
 import { siteDataSchema } from "./schemas";
 import { characters, profile, siteData, socials, stack, soundtrack } from "./site-data";
 
@@ -35,8 +34,6 @@ describe("site data", () => {
   it("contains the confirmed profile facts", () => {
     expect(profile.handle).toBe("mikhail_fur");
     expect(profile.displayName).toBe("Mikhail");
-    expect(profile.birthDate).toBe("2007-01-02");
-    expect(profile.birthDate).toBe(BIRTH_DATE_ISO);
     expect(profile.location.city).toBe("Incheon");
     expect(profile.location.country).toBe("South Korea");
     expect(profile.location.timeZone).toBe("Asia/Seoul");
@@ -128,7 +125,7 @@ describe("site schema guardrails", () => {
     expect(siteDataSchema.safeParse(brokenRow).success).toBe(false);
   });
 
-  it("rejects malformed soundtrack metadata and bad birth dates", () => {
+  it("rejects malformed soundtrack metadata", () => {
     const badId = structuredClone(siteData);
     badId.profile.soundtrack.youtubeId = "not-a-video";
     expect(siteDataSchema.safeParse(badId).success).toBe(false);
@@ -140,9 +137,5 @@ describe("site schema guardrails", () => {
     const insecureUrl = structuredClone(siteData);
     insecureUrl.profile.soundtrack.url = "http://www.youtube.com/watch?v=4xDzrJKXOOY";
     expect(siteDataSchema.safeParse(insecureUrl).success).toBe(false);
-
-    const badBirthDate = structuredClone(siteData);
-    badBirthDate.profile.birthDate = "02/01/2007";
-    expect(siteDataSchema.safeParse(badBirthDate).success).toBe(false);
   });
 });

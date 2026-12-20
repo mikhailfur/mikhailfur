@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { PUBLIC_AGE } from "../../src/lib/age";
 import { mockYouTubePlayer, readYouTubeMock } from "./youtube-mock";
 
 const REQUIRED_TECH = [
@@ -80,27 +81,6 @@ function trackErrors(page: Page): string[] {
     }
   });
   return errors;
-}
-
-function expectedAge(): number {
-  // The site rolls the age over at midnight in Incheon (UTC+9).
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Asia/Seoul",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
-  const read = (type: "year" | "month" | "day") =>
-    Number(parts.find((part) => part.type === type)?.value);
-  const year = read("year");
-  const month = read("month");
-  const day = read("day");
-
-  let age = year - 2007;
-  if (month < 1 || (month === 1 && day < 2)) {
-    age -= 1;
-  }
-  return age;
 }
 
 async function enterSite(page: Page) {
@@ -291,9 +271,7 @@ test.describe("entry and soundtrack", () => {
 });
 
 test.describe("hero and metadata", () => {
-  test("shows the confirmed identity, a self-updating age and working primary links", async ({
-    page,
-  }) => {
+  test("shows the confirmed identity, age and working primary links", async ({ page }) => {
     await enterSite(page);
 
     const hero = page.locator("#top");
@@ -303,10 +281,9 @@ test.describe("hero and metadata", () => {
     await expect(hero).toContainText("Incheon, South Korea");
     await expect(hero).toContainText("@mikhail_fur");
 
-    const age = String(expectedAge());
     const ages = await page.locator('[data-testid="age"]').allTextContents();
     expect(ages.length).toBeGreaterThanOrEqual(4);
-    expect(new Set(ages)).toEqual(new Set([age]));
+    expect(new Set(ages)).toEqual(new Set([String(PUBLIC_AGE)]));
 
     const firstImage = hero.locator("img").first();
     await expect(firstImage).toHaveJSProperty("complete", true);
@@ -322,18 +299,6 @@ test.describe("hero and metadata", () => {
       "href",
       "#links",
     );
-  });
-
-  test("rolls the displayed age over to 20 on the 2027 birthday at Incheon midnight", async ({
-    page,
-  }) => {
-    // 20:00 on 1 January in US Pacific is already 00:00 on 2 January in Incheon.
-    await page.clock.install({ time: new Date("2027-01-01T20:00:00-08:00") });
-    await enterSite(page);
-
-    const ages = await page.locator('[data-testid="age"]').allTextContents();
-    expect(ages.length).toBeGreaterThanOrEqual(4);
-    expect(new Set(ages)).toEqual(new Set(["20"]));
   });
 
   test("ships English metadata, Open Graph tags and discoverable routes", async ({ page }) => {

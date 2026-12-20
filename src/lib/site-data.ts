@@ -4,7 +4,6 @@ const rawSiteData = {
   profile: {
     handle: "mikhail_fur",
     displayName: "Mikhail",
-    birthDate: "2007-01-02",
     location: {
       city: "Incheon",
       country: "South Korea",

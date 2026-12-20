@@ -288,7 +288,7 @@ export default function KitsuneCoreCanvas({
     root.add(ringA, ringB);
 
     // Dust of white points around the object.
-    const random = createRandom(20070102);
+    const random = createRandom(0x9e3779b9);
     const pointCount = 170;
     const pointPositions = new Float32Array(pointCount * 3);
     for (let index = 0; index < pointCount; index += 1) {

@@ -66,7 +66,6 @@ export const characterSchema = z.object({
 export const profileSchema = z.object({
   handle: z.string().min(1).regex(/^[a-z0-9_]+$/),
   displayName: z.string().min(1),
-  birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   location: z.object({
     city: z.string().min(1),
     country: z.string().min(1),
