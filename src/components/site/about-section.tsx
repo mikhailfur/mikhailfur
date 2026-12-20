@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { BIRTH_DATE_LABEL } from "@/lib/age";
 import { profile } from "@/lib/site-data";
 import { Age } from "./age";
 
@@ -98,16 +97,10 @@ export function AboutSection() {
               </div>
               <div>
                 <dt className="font-mono text-[9px] uppercase tracking-[0.18em] text-ink/65">
-                  Born
-                </dt>
-                <dd className="mt-1 text-sm font-semibold leading-snug">{BIRTH_DATE_LABEL}</dd>
-              </div>
-              <div>
-                <dt className="font-mono text-[9px] uppercase tracking-[0.18em] text-ink/65">
                   Age
                 </dt>
                 <dd className="mt-1 text-sm font-semibold leading-snug">
-                  <Age /> years, updating itself
+                  <Age /> years
                 </dd>
               </div>
             </dl>

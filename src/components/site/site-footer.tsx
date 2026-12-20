@@ -48,9 +48,8 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-2.5 py-6 font-mono text-[10px] uppercase tracking-[0.13em] text-paper/60 sm:flex-row sm:items-center sm:justify-between">
+        <div className="py-6 font-mono text-[10px] uppercase tracking-[0.13em] text-paper/60">
           <p>© 2026 mikhail_fur. All rights reserved, all color declined.</p>
-          <p>Mascots: GPT Image 2.6 Sunburst &amp; Flare. Built with Next.js + Three.js.</p>
         </div>
       </div>
 

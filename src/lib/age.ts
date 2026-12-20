@@ -1,7 +1,6 @@
 export const INCHEON_TIME_ZONE = "Asia/Seoul";
 export const BIRTH_DATE = new Date(2007, 0, 2); // 2 January 2007 (month is zero-based)
 export const BIRTH_DATE_ISO = "2007-01-02";
-export const BIRTH_DATE_LABEL = "2 January 2007";
 
 type CalendarParts = {
   year: number;
